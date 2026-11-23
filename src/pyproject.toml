@@ -1,0 +1,35 @@
+[project]
+name = "ood-robustness-uncertainty"
+version = "3.0.0"
+description = "Experimentos de robustez, calibração e rejeição de previsões"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch[device-gfx1102]==2.15.0+rocm10.2.0",
+    "torchvision[device-gfx1102]==0.29.2+rocm10.2.0",
+    "ipykernel==7.4.0",
+    "ipython==9.18.1",
+    "ipywidgets==8.1.9",
+    "matplotlib==3.11.2",
+    "numpy==2.5.3",
+    "pandas==3.1.1",
+    "pillow==12.3.0",
+    "psutil==7.2.2",
+    "scikit-learn==1.9.1",
+    "scipy==1.18.1",
+    "tqdm==4.70.1",
+    "pip==26.3",
+ ]
+
+[tool.uv]
+package = false
+python-downloads = "automatic"
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+
+# Pacotes nativos para Windows x64/Python 3.12; evita resolver metadados da variante Linux.
+[tool.uv.sources]
+torch = { url = "https://stable.repo.amd.com/rocm/whl-next/torch/torch-2.15.0%2Brocm10.2.0-cp312-cp312-win_amd64.whl" }
+torchvision = { url = "https://stable.repo.amd.com/rocm/whl-next/torchvision/torchvision-0.29.2%2Brocm10.2.0-py3-none-win_amd64.whl" }
+
+[[tool.uv.index]]
+name = "amd-rocm"
+url = "https://stable.repo.amd.com/rocm/whl-next/"
