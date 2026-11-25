@@ -1,3 +1,165 @@
 \section{Metodologia}
+\label{sec:metodologia}
 
-Descreva os procedimentos, as ferramentas e os dados utilizados no trabalho.
+O experimento foi organizado em três etapas: treinamento dos modelos, escolha dos limiares de rejeição em validação limpa e avaliação desses mesmos limiares em diferentes condições de teste. Para comparar as abordagens, mantivemos as mesmas partições dos dados e as mesmas configurações gerais de treinamento, alterando os componentes específicos de cada técnica.
+
+\subsection{Conjuntos de dados e partições}
+
+Utilizamos o CIFAR-10 como conjunto principal de treinamento e avaliação. Suas imagens possuem resolução de $32 \times 32$ pixels, três canais de cor e pertencem a dez classes. As 50.000 imagens originalmente destinadas ao treinamento foram divididas em quatro partições disjuntas, conforme a Tabela~\ref{tab:particoes}. A divisão foi realizada por classe, utilizando a \textit{seed} 2026, e permaneceu fixa entre as abordagens e as execuções.
+
+\begin{table}[ht]
+\centering
+\caption{Divisão das imagens de desenvolvimento do CIFAR-10.}
+\label{tab:particoes}
+\begin{tabular}{lr}
+\hline
+\textbf{Finalidade} & \textbf{Imagens} \\
+\hline
+Treinamento dos modelos & 40.000 \\
+Seleção do melhor \textit{checkpoint} & 3.000 \\
+Ajuste de temperatura & 2.000 \\
+Escolha do limiar de rejeição & 5.000 \\
+\hline
+Total & 50.000 \\
+\hline
+\end{tabular}
+\end{table}
+
+O conjunto oficial de teste do CIFAR-10, com 10.000 imagens, foi reservado para a avaliação limpa. Para avaliar o comportamento diante de corrupções, utilizamos o CIFAR-10-C, considerando 15 tipos de corrupção em cinco níveis de severidade. Essas alterações incluem ruído gaussiano, ruído de impulso, desfoque, neve, mudanças de brilho e contraste, pixelização e compressão JPEG. Cada combinação de corrupção e severidade contém versões das mesmas 10.000 imagens de teste, preservando seus rótulos. A Figura~\ref{fig:exemplos_corrupcoes} ilustra algumas dessas alterações em diferentes níveis de severidade.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{figs/exemplos_corrupcoes.png}
+    \caption{Exemplos de corrupções do CIFAR-10-C aplicadas à mesma imagem.}
+    \label{fig:exemplos_corrupcoes}
+\end{figure}
+
+Para a avaliação de dados fora da distribuição, denominados OOD, utilizamos os conjuntos de teste do CIFAR-100 e do SVHN, com 10.000 e 26.032 imagens, respectivamente. Esses conjuntos foram utilizados como representantes de OOD próximo e distante em relação ao CIFAR-10. Nenhuma imagem desses conjuntos foi utilizada para treinar os modelos ou escolher os limiares de rejeição.
+
+\subsection{Arquitetura e treinamento}
+
+Adotamos uma ResNet-18 inicializada sem pesos pré-treinados e adaptada à resolução do CIFAR-10. A convolução inicial foi substituída por uma camada convolucional com máscara de tamanho $3 \times 3$, \textit{stride} 1 e \textit{padding} 1. Também removemos o \textit{max-pooling} inicial e ajustamos a camada de classificação para produzir dez saídas.
+
+As intensidades dos pixels, originalmente representadas por inteiros entre 0 e 255, foram convertidas para tensores e divididas por 255, passando para o intervalo $[0,1]$. Em seguida, normalizamos separadamente os canais vermelho, verde e azul (RGB), subtraindo uma média de referência e dividindo por um desvio padrão de referência. Os valores adotados para o CIFAR-10, apresentados na Tabela~\ref{tab:normalizacao}, foram utilizados como constantes, sem serem estimados novamente na nossa partição de treinamento.
+
+\begin{table}[ht]
+\centering
+\caption{Parâmetros de referência utilizados na normalização dos canais de cor.}
+\label{tab:normalizacao}
+\begin{tabular}{lcc}
+\hline
+\textbf{Canal} & \textbf{Média} & \textbf{Desvio padrão} \\
+\hline
+Vermelho & 0,4914 & 0,2470 \\
+Verde    & 0,4822 & 0,2435 \\
+Azul     & 0,4465 & 0,2616 \\
+\hline
+\end{tabular}
+\end{table}
+
+Após a normalização, os valores podem ser negativos ou superiores a 1. Aplicamos os mesmos parâmetros no treinamento e nas avaliações com dados limpos, corrompidos e OOD, sem recalcular estatísticas para cada origem.
+
+Durante o treinamento, antes da conversão para tensores e da normalização, aplicamos transformações aleatórias de aumento de dados. Acrescentamos um \textit{padding} de quatro pixels com zeros em cada borda e selecionamos um recorte de $32 \times 32$ pixels em posição aleatória. Também aplicamos espelhamento horizontal com probabilidade de 50\%. Essas operações produzem variações das imagens durante o treinamento, preservando seus rótulos. Todas as redes receberam essas transformações básicas. Na abordagem AugMix-CE, aplicamos também a transformação adicional descrita na próxima subseção.
+
+Cada rede foi treinada por 100 épocas, com lotes de 128 imagens e função de perda de entropia cruzada. Utilizamos o otimizador de descida do gradiente estocástico (SGD), com taxa de aprendizado inicial de $0{,}1$, \textit{momentum} de $0{,}9$ e regularização por \textit{weight decay} de $5 \times 10^{-4}$. A taxa de aprendizado foi reduzida gradualmente por um cronograma cossenoidal parametrizado para as 100 épocas, chegando a valores próximos de zero ao final do treinamento.
+
+Repetimos o protocolo com as \textit{seeds} 11, 22 e 33, utilizadas para controlar a inicialização dos parâmetros, o embaralhamento dos dados e as transformações aleatórias. As partições dos dados permaneceram fixas entre as execuções. Para a avaliação, selecionamos os pesos da época com maior acurácia na partição de validação de 3.000 imagens, que pode corresponder a uma época anterior à última. As partições destinadas ao ajuste de temperatura, à escolha do limiar de rejeição e ao teste não participaram dessa seleção.
+
+\subsection{Abordagens comparadas}
+
+Comparamos cinco abordagens, mantendo as configurações gerais de treinamento descritas anteriormente:
+
+\begin{itemize}
+
+    \item \textbf{Modelo base:} utilizamos a ResNet-18 treinada com as transformações básicas de aumento de dados. Aplicamos a função \textit{softmax} às dez saídas da rede, obtendo as probabilidades previstas para as classes do CIFAR-10.
+
+    \item \textbf{\textit{Temperature scaling}:} reutilizamos os pesos do modelo base e ajustamos uma temperatura positiva $T$, utilizada para dividir os \textit{logits} antes da aplicação da \textit{softmax}. Para cada execução, buscamos o valor de $T$ entre $0{,}05$ e $20$ que minimizasse a log-verossimilhança negativa (NLL) na partição de 2.000 imagens reservada para calibração. Esse procedimento ajusta as probabilidades sem retreinar os pesos da rede.
+
+    \item \textbf{\textit{Monte Carlo Dropout}:} treinamos uma rede com \textit{dropout} de taxa $0{,}2$, aplicado antes da camada linear final. Na avaliação, mantivemos somente o \textit{dropout} ativo, enquanto as demais camadas permaneceram em modo de avaliação. Realizamos 20 passagens completas de cada imagem pela mesma rede e utilizamos a média das probabilidades previstas como distribuição final.
+
+    \item \textbf{\textit{Ensemble}:} combinamos três redes treinadas separadamente, calculando a média de suas probabilidades. Para cada \textit{seed} principal $s$, reutilizamos o modelo base e treinamos dois membros adicionais com as \textit{seeds} $s+1000$ e $s+2000$. Os três membros utilizaram as mesmas partições de treinamento e validação, com diferentes inicializações e escolhas aleatórias durante o treinamento.
+
+    \item \textbf{AugMix-CE:} treinamos uma rede com as transformações básicas de aumento de dados e a transformação AugMix da biblioteca Torchvision, configurada com \texttt{severity=3} e \texttt{all\_ops=False}. Utilizamos a perda de entropia cruzada, identificada pelo sufixo CE, sem acrescentar o termo de consistência baseado em divergência de Jensen--Shannon. As transformações foram aplicadas às imagens de treinamento do CIFAR-10, enquanto as imagens do CIFAR-10-C permaneceram reservadas para avaliação.
+
+\end{itemize}
+
+Cada execução exigiu o treinamento de cinco redes distintas: o modelo base, dois membros adicionais do \textit{ensemble}, uma rede com \textit{dropout} e uma rede com AugMix. A abordagem de \textit{temperature scaling} reutilizou o modelo base. Assim, as três execuções totalizaram 15 treinamentos distintos.
+
+\subsection{Escolha dos limiares de rejeição}
+
+Para cada abordagem, utilizamos como \textit{score} de confiança a maior probabilidade atribuída a uma das dez classes. No caso do \textit{ensemble} e do \textit{Monte Carlo Dropout}, calculamos primeiro a média das probabilidades por classe e, em seguida, selecionamos o maior valor dessa distribuição.
+
+Uma previsão foi aceita quando seu \textit{score} de confiança foi maior ou igual ao limiar $\tau$. Caso contrário, foi considerada rejeitada. Essa regra foi aplicada após a classificação, sem acrescentar uma classe de saída específica para imagens desconhecidas.
+
+Para uma condição de avaliação com $N$ imagens, definimos $N_{\mathrm{aceitas}}(\tau)$ como o número de previsões aceitas pelo limiar e $E_{\mathrm{aceitas}}(\tau)$ como o número de classificações incorretas entre elas. A cobertura $C(\tau)$ e o risco seletivo $R(\tau)$ foram calculados por:
+
+\begin{equation}
+C(\tau) = \frac{N_{\mathrm{aceitas}}(\tau)}{N},
+\qquad
+R(\tau) = \frac{E_{\mathrm{aceitas}}(\tau)}
+{N_{\mathrm{aceitas}}(\tau)}.
+\end{equation}
+
+A cobertura indica a fração de imagens que o sistema aceita classificar. O risco seletivo indica a fração de erros entre essas previsões aceitas e é definido quando $N_{\mathrm{aceitas}}(\tau)>0$.
+
+Escolhemos um limiar para cada abordagem e \textit{seed}, utilizando exclusivamente a partição limpa de 5.000 imagens reservada para essa finalidade. As previsões foram ordenadas por confiança, mantendo aquelas com o mesmo \textit{score} em um único grupo. Dessa forma, previsões empatadas foram aceitas ou rejeitadas em conjunto.
+
+Entre os limiares que apresentaram pelo menos 500 previsões aceitas e risco seletivo de até 2\%, selecionamos aquele com maior cobertura. O objetivo foi aceitar o maior número possível de imagens respeitando a meta de erro observada nessa partição.
+
+A meta de 2\% é empírica e não constitui uma garantia formal para novas amostras. Depois da seleção, mantivemos cada limiar fixo em todas as condições de teste, sem reajustá-lo com imagens corrompidas ou OOD. Assim, avaliamos quanto o critério escolhido em dados limpos preservou seu comportamento diante de mudanças na distribuição das entradas.
+
+\subsection{Cenários de avaliação e métricas}
+
+A avaliação incluiu o conjunto de teste limpo do CIFAR-10, as 75 combinações de corrupção e severidade do CIFAR-10-C e os conjuntos OOD CIFAR-100 e SVHN. Nas métricas de detecção e nos cenários mistos, utilizamos a notação ID para identificar as entradas pertencentes às dez classes conhecidas do CIFAR-10, tanto limpas quanto corrompidas. No caso do CIFAR-10-C, há mudança na distribuição das entradas, mas os rótulos permanecem nas classes conhecidas pelo modelo.
+
+Nas avaliações com classes conhecidas, medimos a acurácia sobre todas as imagens, a cobertura e o risco seletivo, definido como o erro entre previsões aceitas. Também calculamos a violação da meta de 2\%, expressa em pontos percentuais por $100 \max(0, R(\tau)-0{,}02)$. Essa medida corresponde ao excesso de erro em relação à meta, assumindo valor zero quando o risco seletivo não a ultrapassa.
+
+Para avaliar a calibração, utilizamos o erro de calibração esperado (ECE), a log-verossimilhança negativa (NLL) e o \textit{score} de Brier multiclasse. Na ECE, dividimos a escala de confiança $[0,1]$ em 15 faixas de mesma largura. Em cada faixa, calculamos a diferença absoluta entre a confiança média e a proporção de acertos, ponderando essa diferença pela fração de imagens pertencentes à faixa.
+
+A NLL foi calculada com logaritmo natural e penaliza probabilidades baixas atribuídas à classe verdadeira. Para o \textit{score} de Brier, calculamos, por imagem, a soma dos erros quadráticos entre as dez probabilidades previstas e a distribuição alvo, que atribui valor 1 à classe verdadeira e 0 às demais. Em seguida, obtivemos a média entre as imagens. As três métricas foram calculadas sobre todas as imagens da condição avaliada, incluindo as rejeitadas.
+
+Nos conjuntos OOD, medimos a taxa de aceitação, definida como o número de imagens OOD aceitas dividido pelo total de imagens OOD avaliadas. Utilizamos o limiar fixo escolhido na validação limpa. Uma menor taxa representa melhor rejeição de entradas externas às classes consideradas pelo classificador.
+
+Como diagnósticos complementares de detecção, calculamos a AUROC e a FPR95 utilizando o mesmo \textit{score} de confiança, com ID como classe positiva. A AUROC avalia a separação entre ID e OOD ao variar o limiar. Para calcular a FPR95, identificamos um limiar que aceita pelo menos 95\% das imagens ID da condição avaliada e medimos a fração de imagens OOD também aceita por ele. Esse limiar foi utilizado somente no diagnóstico e não substituiu o limiar operacional escolhido para a meta de erro de 2\%.
+
+\subsection{Avaliação em cenários mistos}
+
+Definimos dois cenários controlados, apresentados na Tabela~\ref{tab:misturas}, com 20\% e 40\% de entradas OOD. Em ambos, mantivemos pesos iguais para CIFAR-100 e SVHN dentro da parcela OOD, alterando apenas sua presença total. Essas proporções representam condições hipotéticas de avaliação, sem pretensão de reproduzir a frequência de entradas de uma aplicação específica. A parcela ID foi avaliada com imagens limpas e em cada severidade do CIFAR-10-C, enquanto os conjuntos OOD permaneceram os mesmos.
+
+\begin{table}[ht]
+\centering
+\caption{Proporções de entradas consideradas nos cenários mistos.}
+\label{tab:misturas}
+\begin{tabular}{lccc}
+\hline
+\textbf{Cenário} & \textbf{ID} & \textbf{CIFAR-100} & \textbf{SVHN} \\
+\hline
+Mistura 1 & 80\% & 10\% & 10\% \\
+Mistura 2 & 60\% & 20\% & 20\% \\
+\hline
+\end{tabular}
+\end{table}
+
+Cada conjunto de teste foi avaliado integralmente. A partir das taxas de aceitação e erro obtidas nesses testes, calculamos as estimativas das misturas utilizando os pesos de cada cenário. Assim, as proporções não determinaram a seleção de subconjuntos de imagens: foram aplicadas aos resultados já calculados, sem gerar novas previsões. Realizamos os cálculos separadamente para cada abordagem, \textit{seed} e condição ID. Nas condições corrompidas, atribuímos o mesmo peso aos 15 tipos de corrupção na população de entrada ID.
+
+Calculamos três medidas: a cobertura total, correspondente à fração de todas as entradas aceitas; a proporção de OOD entre as imagens aceitas; e a taxa de falha entre aceitos. Para essa última medida, consideramos como falha tanto uma classificação ID incorreta quanto qualquer imagem OOD aceita. Seu denominador inclui todas as imagens aceitas, ID e OOD, diferenciando-a do risco seletivo calculado somente sobre ID.
+
+Para obter o risco seletivo ID utilizado nas misturas, somamos as contagens de erros aceitos e de previsões aceitas das corrupções de cada severidade antes de calcular a razão. Assim, cada previsão aceita tem o mesmo peso nesse cálculo. Essa agregação difere da média dos riscos por corrupção utilizada nas curvas por severidade.
+
+\subsection{Ambiente experimental e custo computacional}
+
+A execução analisada foi realizada no Windows 11, em uma máquina com aproximadamente 32 GiB de RAM e uma GPU AMD Radeon RX 7600 com aproximadamente 8 GiB de memória. Utilizamos PyTorch \texttt{2.15.0+rocm10.2.0} e Torchvision \texttt{0.29.2+rocm10.2.0}, com backend ROCm/HIP.
+
+Registramos o tempo de treinamento de cada rede, incluindo as validações realizadas ao longo das épocas. Para o \textit{ensemble}, o custo de treinamento corresponde à soma dos tempos de seus três membros. O tempo adicional de ajuste de temperatura foi registrado separadamente, pois essa abordagem reutiliza os pesos do modelo base. Também registramos o tempo de escolha dos limiares.
+
+Medimos a inferência com um lote de 128 imagens já disponível na GPU. Após três passagens de aquecimento, realizamos cinco medições, sincronizando o dispositivo antes e depois de cada uma. Utilizamos a mediana dos tempos por lote, dividida pelo número de imagens, para obter o tempo por imagem. Essa medida exclui o carregamento dos dados e sua transferência para a GPU. Também registramos o pico de memória alocada durante a inferência.
+
+Para calcular o tempo acumulado de treinamento, consideramos somente as redes distintas efetivamente treinadas, evitando contar novamente o modelo base compartilhado pelo \textit{ensemble} e pelo \textit{temperature scaling}.
+
+\subsection{Agregação dos resultados}
+
+Para as métricas ID apresentadas por severidade, calculamos primeiro a média entre os 15 tipos de corrupção de cada execução, atribuindo o mesmo peso a cada tipo. Em seguida, calculamos a média e o desvio padrão entre as três \textit{seeds}. Para a avaliação limpa, a aceitação OOD e os custos, os resumos também foram calculados entre as três execuções.
+
+Nos cenários mistos, realizamos os cálculos de cada execução antes da agregação. Conforme descrito anteriormente, o risco seletivo da parcela ID foi obtido pela razão entre as contagens agrupadas de erros aceitos e previsões aceitas, em vez da média dos riscos de cada corrupção.
+
+Os desvios padrão descrevem a variação entre as execuções. Como as condições do CIFAR-10-C reutilizam versões das mesmas imagens originais, essas condições não devem ser interpretadas como novas amostras independentes para inferência estatística.

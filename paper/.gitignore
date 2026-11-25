@@ -1,4 +1,5 @@
-/build/
+/build/*
+!/build/*.pdf
 /main.pdf
 *.aux
 *.bbl
