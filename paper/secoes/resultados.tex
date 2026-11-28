@@ -11,7 +11,7 @@ Acurácia, cobertura, erro, ECE, FPR95 e taxas de aceitação e falha são apres
 
 A Figura~\ref{fig:evolucao_treinamento} apresenta a acurácia de validação ao longo das 100 épocas da execução com \textit{seed} 11. As curvas correspondem ao modelo base, à rede com \textit{dropout}, à rede com AugMix-CE e aos dois membros adicionais do \textit{ensemble}. A avaliação foi realizada na partição de 3.000 imagens destinada à seleção dos melhores \textit{checkpoints}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figs/08_training_seed_11.png}
   \caption{Acurácia de validação ao longo do treinamento com \textit{seed} 11.}
@@ -26,7 +26,7 @@ A Tabela~\ref{tab:resultados_limpos} apresenta os resultados no conjunto oficial
 
 O \textit{temperature scaling} reduziu o ECE de 3,19\% para 1,07\%, mantendo a acurácia do modelo base. Sua cobertura e seu erro entre aceitos também permaneceram próximos dos valores do modelo base.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Desempenho no teste limpo do CIFAR-10.}
 \label{tab:resultados_limpos}
@@ -53,7 +53,7 @@ A Figura~\ref{fig:erro_cobertura} apresenta o erro entre previsões aceitas e a 
 
 No modelo base, esse erro passou de 5,60\% na severidade 1 para 28,94\% na severidade 5. O AugMix-CE apresentou os menores valores médios em todos os níveis, passando de 3,16\% para 8,91\%. Apesar dessa redução, também ultrapassou a meta de 2\%.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figs/01_selective_error_and_coverage.png}
   \caption{Erro entre previsões aceitas e cobertura por severidade.}
@@ -62,7 +62,7 @@ No modelo base, esse erro passou de 5,60\% na severidade 1 para 28,94\% na sever
 
 A Tabela~\ref{tab:severidade_cinco} detalha a condição de maior severidade. Além do menor erro entre aceitos, o AugMix-CE apresentou maior acurácia e cobertura nessa condição. Em relação ao modelo base, a acurácia aumentou de 54,77\% para 76,19\%, enquanto a cobertura passou de 50,21\% para 65,19\%.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Desempenho na severidade 5 do CIFAR-10-C.}
 \label{tab:severidade_cinco}
@@ -85,7 +85,7 @@ Na severidade 5, a violação média da meta foi de 26,94 pontos percentuais par
 
 A Figura~\ref{fig:violacao_corrupcoes} detalha a violação da meta de 2\% por tipo de corrupção e severidade para o modelo base, o \textit{ensemble} e o AugMix-CE. Cada célula apresenta a média entre as três \textit{seeds}, utilizando a mesma escala de cores nos três mapas.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figs/06_violation_base_ensemble_augmix.png}
   \caption{Violação da meta por corrupção e severidade.}
@@ -94,13 +94,14 @@ A Figura~\ref{fig:violacao_corrupcoes} detalha a violação da meta de 2\% por t
 
 O \textit{ensemble} apresentou menor violação em algumas corrupções e maior em outras, sem uma redução uniforme em relação ao modelo base. O AugMix-CE reduziu as violações nos exemplos apresentados, mas ainda encontrou dificuldades com pixelização e desfoque de vidro, cujas violações na severidade 5 foram de 15,35 e 14,27 pontos percentuais, respectivamente. Essas comparações consideram os limiares específicos de cada abordagem, que correspondem a coberturas diferentes.
 
+\FloatBarrier
 \subsection{Calibração}
 
 A Tabela~\ref{tab:calibracao} complementa o ECE do teste limpo com os resultados na severidade 5 e com as métricas NLL e Brier. Todas as abordagens apresentaram deterioração dessas medidas entre o teste limpo e a condição de maior severidade.
 
 O \textit{temperature scaling} melhorou a calibração do modelo base nas condições apresentadas. Entretanto, a redução do ECE, da NLL e do Brier não foi acompanhada pela preservação do erro de até 2\% entre aceitos nas imagens corrompidas.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Calibração no teste limpo e na severidade 5.}
 \label{tab:calibracao}
@@ -127,7 +128,7 @@ A Figura~\ref{fig:aceitacao_ood} apresenta a fração de imagens OOD aceitas pel
 
 No CIFAR-100, a aceitação média foi de 39,25\% para o modelo base e de 43,02\% para o AugMix-CE. Esse aumento ocorreu nas três \textit{seeds}. Assim, a melhoria observada nas imagens corrompidas foi acompanhada por maior aceitação de classes desconhecidas nesse conjunto.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figs/04_ood_acceptance.png}
   \caption{Aceitação de imagens OOD pelos limiares ajustados na validação limpa.}
@@ -140,7 +141,7 @@ O \textit{ensemble} apresentou a maior aceitação média de OOD nos dois conjun
 
 Como diagnóstico complementar, a Tabela~\ref{tab:diagnostico_ood} apresenta AUROC e FPR95. A corrupção das imagens ID dificultou sua separação das imagens OOD em todas as abordagens.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Detecção OOD com ID limpo e na severidade 5.}
 \label{tab:diagnostico_ood}
@@ -169,13 +170,14 @@ Com ID limpo, o \textit{ensemble} apresentou a maior AUROC média para os dois c
 
 Na severidade 5, o AugMix-CE apresentou a maior AUROC e a menor FPR95 média nos dois conjuntos. Ainda assim, as FPR95 permaneceram elevadas. Os limiares usados nesse diagnóstico foram determinados para aceitar pelo menos 95\% das imagens ID de cada condição e não substituíram os limiares operacionais.
 
+\FloatBarrier
 \subsection{Cenários mistos}
 
 A Tabela~\ref{tab:cenarios_mistos} apresenta as estimativas para as duas composições de entradas. As proporções estão na ordem ID, CIFAR-100 e SVHN. A taxa de falha entre aceitos considera tanto classificações ID incorretas quanto imagens OOD aceitas.
 
 Mesmo com a parcela ID limpa, essa taxa ficou acima do erro seletivo ID apresentado anteriormente. Isso ocorre porque o limiar foi escolhido para controlar erros entre imagens das classes conhecidas, enquanto a avaliação mista também contabiliza a aceitação de classes desconhecidas.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Resultados estimados dos cenários mistos.}
 \label{tab:cenarios_mistos}
@@ -202,7 +204,7 @@ AugMix-CE & 60/20/20 & $53{,}87$ & $27{,}38$ & $22{,}86$ & $33{,}40$ \\
 
 A Figura~\ref{fig:mistura_80_10_10} mostra a evolução da taxa de falha entre aceitos no cenário estimado com 80\% de imagens ID, 10\% de CIFAR-100 e 10\% de SVHN. A diferença entre o AugMix-CE e as demais abordagens aumenta conforme cresce a severidade das corrupções na parcela ID.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figs/05_mixture_80_10_10.png}
   \caption{Falhas entre aceitos no cenário misto 80/10/10.}
@@ -219,7 +221,7 @@ A Tabela~\ref{tab:custo} apresenta os custos medidos na AMD Radeon RX 7600. O \t
 
 O \textit{temperature scaling} reutilizou o modelo base. O ajuste adicional da temperatura levou, em média, aproximadamente 0,59 segundo, além das etapas de obtenção das previsões e escolha do limiar.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Custos médios de treinamento e inferência.}
 \label{tab:custo}

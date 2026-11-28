@@ -7,7 +7,7 @@ O experimento foi organizado em três etapas: treinamento dos modelos, escolha d
 
 Utilizamos o CIFAR-10 \cite{krizhevsky2009cifar} como conjunto principal de treinamento e avaliação. Suas imagens possuem resolução de $32 \times 32$ pixels, três canais de cor e pertencem a dez classes. As 50.000 imagens originalmente destinadas ao treinamento foram divididas em quatro partições disjuntas, conforme a Tabela~\ref{tab:particoes}. A divisão foi realizada por classe, utilizando a \textit{seed} 2026, e permaneceu fixa entre as abordagens e as execuções.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \caption{Divisão das imagens de desenvolvimento do CIFAR-10.}
 \label{tab:particoes}
@@ -27,7 +27,7 @@ Total & 50.000 \\
 
 O conjunto oficial de teste do CIFAR-10, com 10.000 imagens, foi reservado para a avaliação limpa. Para avaliar o comportamento diante de corrupções, utilizamos o CIFAR-10-C \cite{hendrycks2019benchmarking}, considerando 15 tipos de corrupção em cinco níveis de severidade. Essas alterações incluem ruído gaussiano, ruído de impulso, desfoque, neve, mudanças de brilho e contraste, pixelização e compressão JPEG. Cada combinação de corrupção e severidade contém versões das mesmas 10.000 imagens de teste, preservando seus rótulos. A Figura~\ref{fig:exemplos_corrupcoes} ilustra algumas dessas alterações em diferentes níveis de severidade.
 
-\begin{figure}[ht]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figs/exemplos_corrupcoes.png}
   \caption{Exemplos de corrupções do CIFAR-10-C aplicadas à mesma imagem.}
@@ -42,7 +42,7 @@ Adotamos uma ResNet-18 \cite{he2016resnet} inicializada sem pesos pré-treinados
 
 Convertemos os pixels para tensores no intervalo $[0,1]$, dividindo suas intensidades por 255, e normalizamos cada canal RGB com os parâmetros da Tabela~\ref{tab:normalizacao}. Esses valores foram utilizados como constantes, sem serem reestimados na partição de treinamento. Aplicamos os mesmos parâmetros no treinamento e nas avaliações com dados limpos, corrompidos e OOD.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \caption{Parâmetros de referência utilizados na normalização dos canais de cor.}
 \label{tab:normalizacao}
@@ -108,7 +108,7 @@ A meta de 2\% foi utilizada para selecionar o limiar na validação limpa e não
 
 A Tabela~\ref{tab:limiares} apresenta os limiares selecionados para cada abordagem e \textit{seed}, arredondados para quatro casas decimais.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Limiares de rejeição selecionados na validação limpa.}
@@ -144,7 +144,7 @@ Como diagnósticos complementares de detecção, calculamos a AUROC e a FPR95 ut
 
 Definimos dois cenários controlados, apresentados na Tabela~\ref{tab:misturas}, com 20\% e 40\% de entradas OOD. Em ambos, mantivemos pesos iguais para CIFAR-100 e SVHN dentro da parcela OOD, alterando apenas sua presença total. Essas proporções representam condições hipotéticas de avaliação, sem pretensão de reproduzir a frequência de entradas de uma aplicação específica. A parcela ID foi avaliada com imagens limpas e em cada severidade do CIFAR-10-C, enquanto os conjuntos OOD permaneceram os mesmos.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \caption{Proporções de entradas consideradas nos cenários mistos.}
 \label{tab:misturas}
