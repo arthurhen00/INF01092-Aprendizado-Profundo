@@ -1,4 +1,5 @@
 .venv/
+.vscode/
 __pycache__/
 .ipynb_checkpoints/
 trabalho_robustez_incerteza/
@@ -6,4 +7,13 @@ trabalho_robustez_incerteza/
 /data/
 /results/
 
-/out/
+/out/*
+!/out/results/
+
+/out/results/**/*.pt
+/out/results/**/*.pth
+/out/results/**/*.ckpt
+
+/out/results/**/predictions/
+/out/results/**/*.zip
+/out/results/**/*.tmp

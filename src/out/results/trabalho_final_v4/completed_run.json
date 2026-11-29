@@ -1,0 +1,16 @@
+{
+  "execution_environment": "local",
+  "notebook_path": "C:\\github\\INF01092-Aprendizado-Profundo\\src\\main.ipynb",
+  "results_directory": "C:\\github\\INF01092-Aprendizado-Profundo\\src\\out\\results\\trabalho_final_v4",
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "epochs": 100,
+  "id_rows": 1140,
+  "ood_rows": 30,
+  "detection_rows": 2280,
+  "feasible_thresholds": 15,
+  "total_thresholds": 15
+}

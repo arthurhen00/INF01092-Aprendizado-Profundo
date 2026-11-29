@@ -1,0 +1,8 @@
+{
+  "feasible": true,
+  "threshold": 0.8409739136695862,
+  "validation_error": 0.019801980198019802,
+  "validation_coverage": 0.909,
+  "validation_accepted_count": 4545,
+  "threshold_setup_seconds": 1.7170990000013262
+}

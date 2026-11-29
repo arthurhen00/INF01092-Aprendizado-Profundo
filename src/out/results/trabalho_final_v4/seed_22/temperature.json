@@ -1,0 +1,12 @@
+{
+  "temperature": 1.4731865858245357,
+  "nll_before": 0.21478657966757816,
+  "nll_after": 0.18406188290545505,
+  "search_bounds": [
+    0.05,
+    20.0
+  ],
+  "near_boundary": false,
+  "fit_seconds": 0.5851102000160608,
+  "hardware": "AMD Radeon RX 7600"
+}
