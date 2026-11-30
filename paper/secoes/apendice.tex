@@ -1,0 +1,65 @@
+\section{Conjuntos de dados}
+\label{sec:apendice_dados}
+
+\subsection{Descrição dos conjuntos}
+
+\textbf{CIFAR-10.} O conjunto contém 60.000 imagens coloridas, com resolução de $32 \times 32$ pixels e três canais, distribuídas igualmente entre dez classes de objetos e animais. Na divisão original, 50.000 imagens são destinadas ao treinamento e 10.000 ao teste.
+
+\textbf{CIFAR-10-C} \cite{hendrycks2019benchmarking}. O conjunto aplica corrupções sintéticas às 10.000 imagens de teste do CIFAR-10, preservando seus rótulos. Consideramos 15 tipos de corrupção: ruído gaussiano, ruído de disparo, ruído de impulso, desfoque de foco, desfoque de vidro, desfoque de movimento, desfoque de \textit{zoom}, neve, geada, neblina, brilho, contraste, transformação elástica, pixelização e compressão JPEG. Cada tipo é aplicado em cinco níveis de severidade, totalizando 75 condições com 10.000 imagens cada. Como todas as condições derivam das mesmas imagens originais, elas não constituem amostras independentes. A Figura~\ref{fig:exemplos_corrupcoes} ilustra algumas dessas alterações em diferentes níveis de severidade.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/exemplos_corrupcoes.png}
+  \caption{Exemplos de corrupções do CIFAR-10-C aplicadas à mesma imagem.}
+  \label{fig:exemplos_corrupcoes}
+\end{figure}
+
+\textbf{CIFAR-100} \cite{krizhevsky2009cifar}. O conjunto possui o mesmo formato do CIFAR-10, com imagens de $32 \times 32$ pixels, mas distribuídas em 100 classes distintas das classes do CIFAR-10. Utilizamos as 10.000 imagens do conjunto de teste. Por apresentar imagens naturais com conteúdo visual semelhante ao do CIFAR-10, foi utilizado como representante de OOD próximo.
+
+\textbf{SVHN} \cite{netzer2011svhn}. O conjunto reúne imagens de dígitos de números residenciais extraídas do Google Street View, também com resolução de $32 \times 32$ pixels. Utilizamos as 26.032 imagens do conjunto de teste, pertencentes a dez classes de dígitos. Por apresentar conteúdo visual muito diferente do CIFAR-10, foi utilizado como representante de OOD distante.
+
+\subsection{Distribuição das classes}
+
+A Tabela~\ref{tab:classes_cifar10} apresenta a distribuição das classes do CIFAR-10 nas partições utilizadas. Como a divisão foi estratificada, todas as partições mantiveram a mesma proporção entre as classes. Cada condição do CIFAR-10-C repete a distribuição do conjunto de teste, com 1.000 imagens por classe.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Distribuição das classes do CIFAR-10 por partição.}
+\label{tab:classes_cifar10}
+\begin{tabular}{lrrrrr}
+\hline
+\textbf{Classe} & \textbf{Treinamento} & \textbf{\textit{Checkpoint}} & \textbf{Temperatura} & \textbf{Limiar} & \textbf{Teste} \\
+\hline
+Avião      & 4.000 & 300 & 200 & 500 & 1.000 \\
+Automóvel  & 4.000 & 300 & 200 & 500 & 1.000 \\
+Pássaro    & 4.000 & 300 & 200 & 500 & 1.000 \\
+Gato       & 4.000 & 300 & 200 & 500 & 1.000 \\
+Cervo      & 4.000 & 300 & 200 & 500 & 1.000 \\
+Cachorro   & 4.000 & 300 & 200 & 500 & 1.000 \\
+Sapo       & 4.000 & 300 & 200 & 500 & 1.000 \\
+Cavalo     & 4.000 & 300 & 200 & 500 & 1.000 \\
+Navio      & 4.000 & 300 & 200 & 500 & 1.000 \\
+Caminhão   & 4.000 & 300 & 200 & 500 & 1.000 \\
+\hline
+Total      & 40.000 & 3.000 & 2.000 & 5.000 & 10.000 \\
+\hline
+\end{tabular}
+\end{table}
+
+Nos conjuntos OOD, os rótulos não foram utilizados pelos modelos, mas a composição das classes pode influenciar a taxa de aceitação. O conjunto de teste do CIFAR-100 é balanceado, com 100 imagens em cada uma de suas 100 classes. Já o conjunto de teste do SVHN é desbalanceado, conforme a Tabela~\ref{tab:classes_svhn}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Distribuição das classes no conjunto de teste do SVHN.}
+\label{tab:classes_svhn}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrrr|r}
+\hline
+\textbf{Dígito} & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & \textbf{Total} \\
+\hline
+\textbf{Imagens} & 1.744 & 5.099 & 4.149 & 2.882 & 2.523 & 2.384 & 1.977 & 2.019 & 1.660 & 1.595 & 26.032 \\
+\hline
+\end{tabular}
+\end{table}
