@@ -1,11 +1,13 @@
 \section{Metodologia}
 \label{sec:metodologia}
 
-O experimento foi organizado em três etapas: treinamento dos modelos, escolha dos limiares de rejeição em validação limpa e avaliação desses mesmos limiares em diferentes condições de teste. Para comparar as abordagens, mantivemos as mesmas partições dos dados e as mesmas configurações gerais de treinamento, alterando os componentes específicos de cada técnica.
+O experimento foi organizado em quatro etapas: tratamento e particionamento dos dados, treinamento dos modelos, escolha dos limiares de rejeição em validação limpa e avaliação desses mesmos limiares em diferentes condições de teste. Para comparar as abordagens, mantivemos as mesmas partições dos dados e as mesmas configurações gerais de treinamento, alterando os componentes específicos de cada técnica.
 
 \subsection{Conjuntos de dados e partições}
 
-Utilizamos o CIFAR-10 \cite{krizhevsky2009cifar} como conjunto principal de treinamento e avaliação. Suas imagens possuem resolução de $32 \times 32$ pixels, três canais de cor e pertencem a dez classes. As 50.000 imagens originalmente destinadas ao treinamento foram divididas em quatro partições disjuntas, conforme a Tabela~\ref{tab:particoes}. A divisão foi realizada por classe, utilizando a \textit{seed} 2026, e permaneceu fixa entre as abordagens e as execuções.
+Utilizamos o conjunto de dados CIFAR-10 para realização dos processos de otimização e seu conjunto oficial de teste para realizar a avaliação limpa. O conjunto CIFAR-10-C, com suas 75 combinações de corrupções e severidade, foi utilizado na avaliação com imagens corrompidas, enquanto o CIFAR-100 e o SVHN foram utilizados como conjuntos de dados fora da distribuição, denominados OOD. As características desses conjuntos e a distribuição de suas classes são apresentadas no Apêndice~\ref{sec:apendice_dados}.
+
+A base de dados CIFAR-10 foi dividida em quatro partições disjuntas e estratificadas por classe, conforme a Tabela~\ref{tab:particoes}.
 
 \begin{table}[!htbp]
 \centering
@@ -24,17 +26,6 @@ Total & 50.000 \\
 \hline
 \end{tabular}
 \end{table}
-
-O conjunto oficial de teste do CIFAR-10, com 10.000 imagens, foi reservado para a avaliação limpa. Para avaliar o comportamento diante de corrupções, utilizamos o CIFAR-10-C \cite{hendrycks2019benchmarking}, considerando 15 tipos de corrupção em cinco níveis de severidade. Essas alterações incluem ruído gaussiano, ruído de impulso, desfoque, neve, mudanças de brilho e contraste, pixelização e compressão JPEG. Cada combinação de corrupção e severidade contém versões das mesmas 10.000 imagens de teste, preservando seus rótulos. A Figura~\ref{fig:exemplos_corrupcoes} ilustra algumas dessas alterações em diferentes níveis de severidade.
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\textwidth]{figs/exemplos_corrupcoes.png}
-  \caption{Exemplos de corrupções do CIFAR-10-C aplicadas à mesma imagem.}
-  \label{fig:exemplos_corrupcoes}
-\end{figure}
-
-Para a avaliação de dados fora da distribuição, denominados OOD, utilizamos os conjuntos de teste do CIFAR-100 \cite{krizhevsky2009cifar} e do SVHN \cite{netzer2011svhn}, com 10.000 e 26.032 imagens, respectivamente. Esses conjuntos foram utilizados como representantes de OOD próximo e distante em relação ao CIFAR-10. Nenhuma imagem desses conjuntos foi utilizada para treinar os modelos ou escolher os limiares de rejeição.
 
 \subsection{Arquitetura e treinamento}
 
