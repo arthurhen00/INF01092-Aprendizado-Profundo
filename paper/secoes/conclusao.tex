@@ -5,6 +5,6 @@ A seleção de limiares com erro de até 2\% entre aceitos na validação limpa 
 
 O AugMix-CE apresentou o melhor desempenho nas corrupções mais severas. Na severidade 5, reduziu o erro médio entre aceitos de 28,94\% para 8,91\% em relação ao modelo base, com maior acurácia e cobertura. Ao mesmo tempo, a aceitação do CIFAR-100 aumentou de 39,25\% para 43,02\%. Nesse conjunto, a melhoria da robustez foi acompanhada por maior aceitação de classes desconhecidas.
 
-O \textit{temperature scaling} melhorou a calibração, e o \textit{ensemble} apresentou ganhos de acurácia e cobertura. Nas configurações avaliadas, esses benefícios não preservaram a meta de erro nos limiares fixos. A comparação mostrou a necessidade de considerar conjuntamente o erro entre aceitos, a cobertura, a aceitação OOD e o custo computacional.
+O \textit{temperature scaling} melhorou a calibração, e o \textit{ensemble} apresentou ganhos de acurácia e cobertura. Nas configurações avaliadas, esses benefícios não preservaram a meta de erro nos limiares fixos. A comparação mostrou a necessidade de considerar conjuntamente o erro entre aceitos, a cobertura e a aceitação OOD.
 
 Como próximo passo, propomos comparar o erro entre aceitos em coberturas iguais. Essa avaliação permitiria verificar se o maior erro do \textit{ensemble} na severidade 5 também aparece quando ele aceita a mesma fração de imagens que o modelo base. Também propomos testar outros \textit{scores} de confiança, mantendo a seleção dos limiares na validação limpa.

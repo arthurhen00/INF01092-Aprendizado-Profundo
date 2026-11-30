@@ -164,19 +164,9 @@ Calculamos três medidas: a cobertura total, correspondente à fração de todas
 
 Para obter o risco seletivo ID utilizado nas misturas, somamos as contagens de erros aceitos e de previsões aceitas das corrupções de cada severidade antes de calcular a razão. Assim, cada previsão aceita tem o mesmo peso nesse cálculo. Essa agregação difere da média dos riscos por corrupção utilizada nas curvas por severidade.
 
-\subsection{Ambiente experimental e custo computacional}
-
-A execução analisada foi realizada no Windows 11, em uma máquina com aproximadamente 32 GiB de RAM e uma GPU AMD Radeon RX 7600 com aproximadamente 8 GiB de memória. Utilizamos PyTorch \texttt{2.15.0+rocm10.2.0} e Torchvision \texttt{0.29.2+rocm10.2.0}, com backend ROCm/HIP.
-
-Registramos o tempo de treinamento de cada rede, incluindo as validações realizadas ao longo das épocas. Para o \textit{ensemble}, o custo de treinamento corresponde à soma dos tempos de seus três membros. O tempo adicional de ajuste de temperatura foi registrado separadamente, pois essa abordagem reutiliza os pesos do modelo base. Também registramos o tempo de escolha dos limiares.
-
-Medimos a inferência com um lote de 128 imagens já presente na GPU. Após três passagens de aquecimento, realizamos cinco medições, sincronizando o dispositivo antes e depois de cada uma. O tempo por imagem foi obtido pela mediana dos tempos por lote dividida por 128. Essa medida exclui o carregamento dos dados e sua transferência para a GPU. Também registramos o pico de memória alocada durante a inferência.
-
-Para calcular o tempo acumulado de treinamento, consideramos somente as redes distintas efetivamente treinadas, evitando contar novamente o modelo base compartilhado pelo \textit{ensemble} e pelo \textit{temperature scaling}.
-
 \subsection{Agregação dos resultados}
 
-Para as métricas ID apresentadas por severidade, calculamos primeiro a média entre os 15 tipos de corrupção de cada execução, atribuindo o mesmo peso a cada tipo. Em seguida, calculamos a média e o desvio padrão entre as três \textit{seeds}. Para a avaliação limpa, a aceitação OOD e os custos, os resumos também foram calculados entre as três execuções.
+Para as métricas ID apresentadas por severidade, calculamos primeiro a média entre os 15 tipos de corrupção de cada execução, atribuindo o mesmo peso a cada tipo. Em seguida, calculamos a média e o desvio padrão entre as três \textit{seeds}. Para a avaliação limpa e a aceitação OOD, os resumos também foram calculados entre as três execuções.
 
 Nos cenários mistos, realizamos os cálculos de cada execução antes da agregação. Conforme descrito anteriormente, o risco seletivo da parcela ID foi obtido pela razão entre as contagens agrupadas de erros aceitos e previsões aceitas, em vez da média dos riscos de cada corrupção.
 

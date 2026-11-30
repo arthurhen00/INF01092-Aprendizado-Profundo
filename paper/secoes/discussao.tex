@@ -1,19 +1,15 @@
 \section{Discussão}
 \label{sec:discussao}
 
-O aumento do erro entre aceitos com a severidade ocorreu nas cinco abordagens e nas três \textit{seeds}, considerando a média entre os 15 tipos de corrupção. A meta observada na validação limpa não foi preservada quando os limiares foram transferidos para as condições corrompidas.
+O aumento da severidade ampliou o erro entre previsões aceitas nas cinco abordagens e nas três \textit{seeds}, considerando a média entre os 15 tipos de corrupção. A meta observada na validação limpa não foi preservada quando os limiares foram transferidos para as condições corrompidas.
 
-A hipótese de menor violação com o \textit{ensemble} não se confirmou de forma consistente no protocolo adotado. Na severidade 5, a cobertura passou de 50,21\% no modelo base para 56,04\% no \textit{ensemble}, enquanto o erro entre aceitos passou de 28,94\% para 29,63\%. O \textit{ensemble} aceitou mais imagens, mas também errou uma proporção ligeiramente maior das previsões aceitas. Como cada abordagem utilizou seu próprio limiar, essa comparação não permite concluir qual delas teria menor risco em coberturas iguais.
+O \textit{ensemble} não reduziu esse efeito de forma consistente no protocolo adotado. Na severidade 5, a cobertura passou de 50,21\% no modelo base para 56,04\% no \textit{ensemble}, enquanto o erro entre aceitos passou de 28,94\% para 29,63\%. O \textit{ensemble} aceitou mais imagens, mas também errou uma proporção ligeiramente maior das previsões aceitas. Como cada abordagem utilizou seu próprio limiar, essa comparação não permite concluir qual delas teria menor risco em coberturas iguais.
+
+Os ganhos de robustez do AugMix-CE foram acompanhados por maior aceitação de classes desconhecidas no CIFAR-100, no limiar selecionado. O AugMix-CE apresentou maior acurácia, maior cobertura e menor erro entre aceitos na severidade 5, mas sua aceitação do CIFAR-100 aumentou de 39,25\% no modelo base para 43,02\%, com aumento nas três \textit{seeds}. No SVHN, a diferença mudou de sentido entre as execuções. Essa maior aceitação também depende do limiar selecionado: os testes não isolam uma possível alteração na confiança das previsões OOD, pois os modelos produziram probabilidades distintas e foram avaliados com cortes diferentes.
 
 A diferença entre métricas globais e um ponto de operação ficou clara em dois casos. O \textit{temperature scaling} melhorou a calibração no teste limpo, mas não manteve o erro entre aceitos próximo da meta nas corrupções severas. Já o \textit{ensemble} obteve a maior AUROC média com ID limpo e, ao mesmo tempo, a maior aceitação OOD nos limiares selecionados. A AUROC descreve a separação ao variar o limiar; ela não determina a aceitação no corte escolhido para a meta de erro ID na validação.
 
-O AugMix-CE apresentou maior acurácia, maior cobertura e menor erro entre aceitos na severidade 5. No CIFAR-100, porém, a aceitação aumentou de 39,25\% no modelo base para 43,02\%, com aumento nas três \textit{seeds}. No SVHN, a diferença mudou de sentido entre as execuções. A tensão entre robustez a corrupções e rejeição de classes desconhecidas foi, portanto, mais consistente no CIFAR-100.
-
-A maior aceitação do CIFAR-100 também depende do limiar selecionado. Os testes não isolam uma possível alteração na confiança das previsões OOD, pois os modelos produziram probabilidades distintas e foram avaliados com cortes diferentes.
-
 Nos cenários mistos com ID na severidade 5, o AugMix-CE apresentou a menor taxa de falha entre aceitos nas duas composições. Sua maior aceitação média de OOD em relação ao modelo base coexistiu com uma menor participação de OOD entre todas as respostas aceitas. Essa participação depende também de quantas imagens ID passam pelo limiar, e o AugMix-CE apresentou maior cobertura ID nessa condição.
-
-As diferenças de custo também afetam o uso dessas abordagens. O \textit{MC Dropout} exigiu 20 passagens completas pela rede, com maior tempo de inferência, sem preservar a meta de erro nas corrupções. O \textit{ensemble} acrescentou o treinamento e a avaliação de duas redes ao modelo base. O AugMix-CE concentrou seu custo adicional no treinamento e manteve uma passagem pela rede durante a inferência. O ajuste de temperatura teve baixo custo adicional, embora seus ganhos de calibração não tenham preservado a meta de erro.
 
 \subsection{Limitações}
 
@@ -23,4 +19,4 @@ As conclusões se referem às implementações avaliadas. O \textit{dropout} foi
 
 As proporções das misturas representam cenários hipotéticos, sem estimar a frequência de entradas de uma aplicação real. CIFAR-100 e SVHN também representam duas fontes específicas de OOD, limitando a generalização dos resultados para outros conjuntos.
 
-As medições de custo refletem o equipamento e o procedimento utilizados. A inferência foi medida em lotes, com imagens já presentes na GPU, excluindo o carregamento e a transferência dos dados. A meta de 2\% foi utilizada para selecionar os limiares na validação limpa, sem garantia formal para novas amostras ou distribuições.
+A meta de 2\% foi utilizada para selecionar os limiares na validação limpa, sem garantia formal para novas amostras ou distribuições.
