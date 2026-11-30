@@ -13,8 +13,6 @@ A maior aceitação do CIFAR-100 também depende do limiar selecionado. Os teste
 
 Nos cenários mistos com ID na severidade 5, o AugMix-CE apresentou a menor taxa de falha entre aceitos nas duas composições. Sua maior aceitação média de OOD em relação ao modelo base coexistiu com uma menor participação de OOD entre todas as respostas aceitas. Essa participação depende também de quantas imagens ID passam pelo limiar, e o AugMix-CE apresentou maior cobertura ID nessa condição.
 
-As diferenças de custo também afetam o uso dessas abordagens. O \textit{MC Dropout} exigiu 20 passagens completas pela rede, com maior tempo de inferência, sem preservar a meta de erro nas corrupções. O \textit{ensemble} acrescentou o treinamento e a avaliação de duas redes ao modelo base. O AugMix-CE concentrou seu custo adicional no treinamento e manteve uma passagem pela rede durante a inferência. O ajuste de temperatura teve baixo custo adicional, embora seus ganhos de calibração não tenham preservado a meta de erro.
-
 \subsection{Limitações}
 
 A investigação utilizou uma arquitetura, uma divisão fixa dos dados e três \textit{seeds}. Os desvios padrão descrevem a variação entre essas execuções, sem estabelecer significância estatística para as diferenças entre métodos. As condições do CIFAR-10-C também reutilizam versões das mesmas imagens originais e não representam amostras independentes.
@@ -23,4 +21,4 @@ As conclusões se referem às implementações avaliadas. O \textit{dropout} foi
 
 As proporções das misturas representam cenários hipotéticos, sem estimar a frequência de entradas de uma aplicação real. CIFAR-100 e SVHN também representam duas fontes específicas de OOD, limitando a generalização dos resultados para outros conjuntos.
 
-As medições de custo refletem o equipamento e o procedimento utilizados. A inferência foi medida em lotes, com imagens já presentes na GPU, excluindo o carregamento e a transferência dos dados. A meta de 2\% foi utilizada para selecionar os limiares na validação limpa, sem garantia formal para novas amostras ou distribuições.
+A meta de 2\% foi utilizada para selecionar os limiares na validação limpa, sem garantia formal para novas amostras ou distribuições.

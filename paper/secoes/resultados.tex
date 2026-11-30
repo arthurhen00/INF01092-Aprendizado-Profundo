@@ -214,33 +214,3 @@ A Figura~\ref{fig:mistura_80_10_10} mostra a evolução da taxa de falha entre a
 Na composição 80/10/10 e na severidade 5, o AugMix-CE apresentou cobertura de 59,53\% e taxa de falha entre aceitos de 19,65\%. Para o modelo base, esses valores foram de 46,96\% e 34,92\%, respectivamente.
 
 Ao elevar a proporção total de OOD de 20\% para 40\%, a taxa de falha entre aceitos do AugMix-CE na severidade 5 passou de 19,65\% para 33,40\%. Essa diferença foi estimada alterando os pesos das origens nos resultados já calculados, mantendo os mesmos modelos e limiares.
-
-\subsection{Custo computacional}
-
-A Tabela~\ref{tab:custo} apresenta os custos medidos na AMD Radeon RX 7600. O \textit{ensemble} exigiu aproximadamente três vezes o tempo de treinamento do modelo base, considerando a soma dos tempos de seus três membros. O AugMix-CE exigiu aproximadamente 2,1 vezes esse tempo.
-
-O \textit{temperature scaling} reutilizou o modelo base. O ajuste adicional da temperatura levou, em média, aproximadamente 0,59 segundo, além das etapas de obtenção das previsões e escolha do limiar.
-
-\begin{table}[!htbp]
-\centering
-\caption{Custos médios de treinamento e inferência.}
-\label{tab:custo}
-\small
-\begin{tabular}{lrrr}
-\hline
-\textbf{Abordagem} & \shortstack{\textbf{Treinamento}\\\textbf{(horas)}} & \shortstack{\textbf{Passagens}\\\textbf{por imagem}} & \shortstack{\textbf{Inferência}\\\textbf{(ms/imagem)}} \\
-\hline
-Modelo base & $1{,}59$ & 1 & $0{,}175$ \\
-\textit{Temperature scaling} & Reutilizado & 1 & $0{,}168$ \\
-\textit{MC Dropout} & $1{,}58$ & 20 & $2{,}248$ \\
-\textit{Ensemble} & $4{,}78$ & 3 & $0{,}401$ \\
-AugMix-CE & $3{,}36$ & 1 & $0{,}161$ \\
-\hline
-\end{tabular}
-\end{table}
-
-O \textit{MC Dropout} apresentou o maior custo de inferência, com tempo por imagem aproximadamente 12,9 vezes superior ao do modelo base no procedimento de medição adotado. Para o \textit{ensemble}, esse fator foi de aproximadamente 2,3.
-
-As pequenas diferenças de tempo entre o modelo base, o \textit{temperature scaling} e o AugMix-CE não são suficientes para estabelecer uma vantagem de velocidade entre essas abordagens, que utilizam uma passagem pela rede.
-
-Somando somente os 15 treinamentos distintos, o tempo acumulado foi de aproximadamente 29,16 horas. Esse total evita contar novamente o modelo base compartilhado pelo \textit{temperature scaling} e pelo \textit{ensemble}. Os tempos de inferência apresentados não incluem carregamento dos dados ou transferência para a GPU e não representam a latência de uma requisição individual.
