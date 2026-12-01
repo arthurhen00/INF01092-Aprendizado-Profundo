@@ -1,4 +1,4 @@
-\section{Conjuntos de dados}
+\section{Conjuntos de dados e pré-processamento}
 \label{sec:apendice_dados}
 
 \subsection{Descrição dos conjuntos}
@@ -60,6 +60,54 @@ Nos conjuntos OOD, os rótulos não foram utilizados pelos modelos, mas a compos
 \textbf{Dígito} & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & \textbf{Total} \\
 \hline
 \textbf{Imagens} & 1.744 & 5.099 & 4.149 & 2.882 & 2.523 & 2.384 & 1.977 & 2.019 & 1.660 & 1.595 & 26.032 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Normalização}
+\label{sec:apendice_normalizacao}
+
+Cada imagem foi convertida para um tensor com valores no intervalo $[0,1]$, dividindo-se as intensidades dos pixels por 255. Em seguida, cada canal RGB foi padronizado, subtraindo-se a média e dividindo-se pelo desvio padrão apresentados na Tabela~\ref{tab:normalizacao}. Esses valores correspondem às estatísticas por canal das 50.000 imagens de treinamento originais do CIFAR-10 e foram mantidos fixos no código. Como esse cálculo inclui as 10.000 imagens reservadas às partições de validação, recalcular essas estatísticas apenas na partição de treinamento altera os valores em menos de 0,001. A mesma normalização foi aplicada a todas as imagens, no treinamento e nas avaliações com dados limpos, corrompidos e OOD.
+
+\begin{table}[!htbp]
+\centering
+\caption{Média e desvio padrão por canal utilizados na normalização das imagens.}
+\label{tab:normalizacao}
+\begin{tabular}{lcc}
+\hline
+\textbf{Canal} & \textbf{Média} & \textbf{Desvio padrão} \\
+\hline
+Vermelho & 0,4914 & 0,2470 \\
+Verde    & 0,4822 & 0,2435 \\
+Azul     & 0,4465 & 0,2616 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Arquitetura do modelo}
+\label{sec:apendice_arquitetura}
+
+Utilizamos a implementação da ResNet-18 disponível na biblioteca \textit{torchvision}, inicializada sem pesos pré-treinados. A versão original foi projetada para imagens de $224 \times 224$ pixels e reduz a resolução espacial por um fator de quatro logo no início da rede, com uma convolução de máscara $7 \times 7$ e \textit{stride} 2 seguida de \textit{max-pooling}. Em imagens de $32 \times 32$ pixels, essa redução produziria mapas de $8 \times 8$ já na entrada dos blocos residuais.
+
+Por isso, substituímos a convolução inicial por uma camada com 64 filtros de máscara $3 \times 3$, \textit{stride} 1 e \textit{padding} 1, e removemos o \textit{max-pooling} inicial, de modo que os blocos residuais recebem mapas com a resolução original da imagem. Também ajustamos a camada de classificação para produzir dez saídas. Na rede utilizada no \textit{Monte Carlo Dropout}, uma camada de \textit{dropout} com taxa $0{,}2$ precede essa camada linear. A Tabela~\ref{tab:arquitetura} resume a arquitetura resultante.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Arquitetura da ResNet-18 adaptada ao CIFAR-10.}
+\label{tab:arquitetura}
+\begin{tabular}{lll}
+\hline
+\textbf{Etapa} & \textbf{Configuração} & \textbf{Saída} \\
+\hline
+Entrada                & --- & $32 \times 32 \times 3$ \\
+Convolução inicial     & $3 \times 3$, 64 filtros, \textit{stride} 1, BN, ReLU & $32 \times 32 \times 64$ \\
+Estágio 1              & 2 blocos residuais, 64 filtros  & $32 \times 32 \times 64$ \\
+Estágio 2              & 2 blocos residuais, 128 filtros & $16 \times 16 \times 128$ \\
+Estágio 3              & 2 blocos residuais, 256 filtros & $8 \times 8 \times 256$ \\
+Estágio 4              & 2 blocos residuais, 512 filtros & $4 \times 4 \times 512$ \\
+\textit{Pooling} médio global & --- & 512 \\
+Camada linear          & 10 saídas & 10 \\
 \hline
 \end{tabular}
 \end{table}

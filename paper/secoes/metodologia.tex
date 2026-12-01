@@ -27,32 +27,17 @@ Total & 50.000 \\
 \end{tabular}
 \end{table}
 
+Para entrar na rede, todas as imagens foram normalizadas segundo as estatísticas das imagens de treinamento do CIFAR-10, conforme as definições do Apêndice~\ref{sec:apendice_normalizacao}, tanto no treinamento quanto na inferência.
+
 \subsection{Arquitetura e treinamento}
 
-Adotamos uma ResNet-18 \cite{he2016resnet} inicializada sem pesos pré-treinados e adaptada à resolução do CIFAR-10. A convolução inicial foi substituída por uma camada convolucional com máscara de tamanho $3 \times 3$, \textit{stride} 1 e \textit{padding} 1. Também removemos o \textit{max-pooling} inicial e ajustamos a camada de classificação para produzir dez saídas.
-
-Convertemos os pixels para tensores no intervalo $[0,1]$, dividindo suas intensidades por 255, e normalizamos cada canal RGB com os parâmetros da Tabela~\ref{tab:normalizacao}. Esses valores foram utilizados como constantes, sem serem reestimados na partição de treinamento. Aplicamos os mesmos parâmetros no treinamento e nas avaliações com dados limpos, corrompidos e OOD.
-
-\begin{table}[!htbp]
-\centering
-\caption{Parâmetros de referência utilizados na normalização dos canais de cor.}
-\label{tab:normalizacao}
-\begin{tabular}{lcc}
-\hline
-\textbf{Canal} & \textbf{Média} & \textbf{Desvio padrão} \\
-\hline
-Vermelho & 0,4914 & 0,2470 \\
-Verde    & 0,4822 & 0,2435 \\
-Azul     & 0,4465 & 0,2616 \\
-\hline
-\end{tabular}
-\end{table}
+Adotamos a arquitetura ResNet-18 inicializada sem pesos pré-treinados e adaptada à resolução do CIFAR-10 \cite{jaffe2017super}. Os detalhes dessa adaptação são apresentados no Apêndice~\ref{sec:apendice_arquitetura}.
 
 No treinamento, aplicamos recortes aleatórios de $32 \times 32$ pixels após acrescentar quatro pixels de \textit{padding} com zeros em cada borda, além de espelhamento horizontal com probabilidade de 50\%. Essas transformações foram aplicadas a todas as redes antes da conversão para tensores e da normalização. O AugMix-CE recebeu também a transformação descrita na próxima subseção.
 
 Cada rede foi treinada por 100 épocas, com lotes de 128 imagens e função de perda de entropia cruzada. Utilizamos o otimizador de descida do gradiente estocástico (SGD), com taxa de aprendizado inicial de $0{,}1$, \textit{momentum} de $0{,}9$ e regularização por \textit{weight decay} de $5 \times 10^{-4}$. A taxa de aprendizado foi reduzida gradualmente por um cronograma cossenoidal parametrizado para as 100 épocas, chegando a valores próximos de zero ao final do treinamento.
 
-Repetimos o protocolo com as \textit{seeds} 11, 22 e 33, utilizadas para controlar a inicialização dos parâmetros, o embaralhamento dos dados e as transformações aleatórias. As partições dos dados permaneceram fixas entre as execuções. Para a avaliação, selecionamos os pesos da época com maior acurácia na partição de validação de 3.000 imagens, que pode corresponder a uma época anterior à última. As partições destinadas ao ajuste de temperatura, à escolha do limiar de rejeição e ao teste não participaram dessa seleção.
+Repetimos o protocolo com as \textit{seeds} 11, 22 e 33, utilizadas para controlar a inicialização dos parâmetros, o embaralhamento dos dados e as transformações aleatórias. As partições dos dados permaneceram fixas entre as execuções. Para a avaliação, selecionamos os pesos da época com maior acurácia na partição de validação de 3.000 imagens, que pode corresponder a uma época anterior à última.
 
 \subsection{Abordagens comparadas}
 
@@ -68,7 +53,7 @@ Comparamos cinco abordagens, mantendo as configurações gerais de treinamento d
 
   \item \textbf{\textit{Ensemble}} \cite{lakshminarayanan2017ensembles}: combinamos três redes treinadas separadamente, calculando a média de suas probabilidades. Para cada \textit{seed} principal $s$, reutilizamos o modelo base e treinamos dois membros adicionais com as \textit{seeds} $s+1000$ e $s+2000$. Os três membros utilizaram as mesmas partições de treinamento e validação, com diferentes inicializações e escolhas aleatórias durante o treinamento.
 
-  \item \textbf{AugMix-CE:} treinamos uma rede com as transformações básicas de aumento de dados e a transformação AugMix \cite{hendrycks2020augmix} da biblioteca Torchvision, configurada com \texttt{severity=3} e \texttt{all\_ops=False}. Essa configuração restringe o conjunto de operações, excluindo os ajustes adicionais de brilho, contraste, cor e nitidez. Utilizamos a perda de entropia cruzada, identificada pelo sufixo CE, sem acrescentar o termo de consistência baseado em divergência de Jensen--Shannon. As transformações foram aplicadas às imagens de treinamento do CIFAR-10, enquanto as imagens do CIFAR-10-C permaneceram reservadas para avaliação.
+  \item \textbf{AugMix-CE:} treinamos uma rede com as transformações básicas de aumento de dados e a transformação AugMix \cite{hendrycks2020augmix} da biblioteca Torchvision, configurada com \texttt{severity=3} e \texttt{all\_ops=False}. Essa configuração restringe o conjunto de operações, excluindo os ajustes adicionais de brilho, contraste, cor e nitidez. Utilizamos a perda de entropia cruzada, identificada pelo sufixo CE, sem acrescentar o termo de consistência baseado em divergência de Jensen--Shannon proposto na formulação original do AugMix \cite{hendrycks2020augmix}. As transformações foram aplicadas às imagens de treinamento do CIFAR-10, enquanto as imagens do CIFAR-10-C permaneceram reservadas para avaliação.
 
 \end{itemize}
 
